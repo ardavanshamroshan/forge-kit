@@ -1,0 +1,6 @@
+from enum import StrEnum
+
+
+class {{ class_name }}(StrEnum):
+    PENDING = "pending"
+    ACTIVE = "active"

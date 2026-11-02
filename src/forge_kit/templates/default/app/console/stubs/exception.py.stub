@@ -1,0 +1,2 @@
+class {{ class_name }}(Exception):
+    """{{ class_name }} error."""

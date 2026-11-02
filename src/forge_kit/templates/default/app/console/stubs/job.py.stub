@@ -1,0 +1,6 @@
+# Job stub: {{ class_name }}
+# Wire to ARQ/Redis worker when job infra is added.
+
+
+async def run_{{ snake }}() -> None:
+    raise NotImplementedError("Job runtime not configured")

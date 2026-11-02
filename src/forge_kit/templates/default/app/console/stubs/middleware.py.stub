@@ -1,0 +1,7 @@
+from collections.abc import Callable
+
+from fastapi import Request, Response
+
+
+async def {{ snake }}_middleware(request: Request, call_next: Callable) -> Response:
+    return await call_next(request)

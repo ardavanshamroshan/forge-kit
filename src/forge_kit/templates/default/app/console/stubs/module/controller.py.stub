@@ -1,0 +1,8 @@
+from fastapi import APIRouter
+
+router = APIRouter(tags=["{{ module }}"])
+
+
+@router.get("/")
+async def index() -> dict[str, str]:
+    return {"module": "{{ module }}", "status": "ok"}

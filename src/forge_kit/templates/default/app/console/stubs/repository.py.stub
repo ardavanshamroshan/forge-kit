@@ -1,0 +1,21 @@
+from typing import Annotated
+
+from fastapi import Depends
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from database.connection import get_db
+from modules.{{ module }}.models import {{ class_name }}
+
+
+class {{ class_name }}Repository:
+    def __init__(self, db: AsyncSession) -> None:
+        self.db = db
+
+    async def get_by_id(self, item_id: int) -> {{ class_name }} | None:
+        return await self.db.get({{ class_name }}, item_id)
+
+
+def get_{{ snake }}_repository(
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> {{ class_name }}Repository:
+    return {{ class_name }}Repository(db)

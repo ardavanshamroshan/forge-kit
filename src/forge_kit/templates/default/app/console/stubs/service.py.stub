@@ -1,0 +1,16 @@
+from typing import Annotated
+
+from fastapi import Depends
+
+from modules.{{ module }}.repositories import {{ class_name }}Repository, get_{{ snake }}_repository
+
+
+class {{ class_name }}Service:
+    def __init__(self, repository: {{ class_name }}Repository) -> None:
+        self.repository = repository
+
+
+def get_{{ snake }}_service(
+    repository: Annotated[{{ class_name }}Repository, Depends(get_{{ snake }}_repository)],
+) -> {{ class_name }}Service:
+    return {{ class_name }}Service(repository)

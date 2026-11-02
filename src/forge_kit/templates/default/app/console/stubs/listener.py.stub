@@ -1,0 +1,6 @@
+# Listener stub: {{ class_name }}
+# Wire to domain events bus when ready.
+
+
+async def handle_{{ snake }}(payload: dict) -> None:
+    raise NotImplementedError("Event bus not configured")

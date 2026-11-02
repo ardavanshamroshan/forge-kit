@@ -1,0 +1,22 @@
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_ROOT = Path(__file__).resolve().parents[3]
+
+
+class {{ class_name }}ModuleConfig(BaseSettings):
+    {{ module }}_enabled: bool = Field(default=True)
+
+    model_config = SettingsConfigDict(
+        env_file=_ROOT / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+
+@lru_cache
+def get_{{ module }}_module_config() -> {{ class_name }}ModuleConfig:
+    return {{ class_name }}ModuleConfig()
