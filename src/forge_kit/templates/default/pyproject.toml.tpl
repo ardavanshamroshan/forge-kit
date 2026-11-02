@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
   "forge-runtime[sqlalchemy,redis]",
+  "forge-console",
   "uvicorn[standard]>=0.32.0",
   "pydantic-settings>=2.6.0",
   "pydantic[email]>=2.10.0",
@@ -15,7 +16,7 @@ dependencies = [
 ]
 
 [project.scripts]
-console = "app.console.cli:main"
+console = "app.console:main"
 
 [dependency-groups]
 dev = [
@@ -28,6 +29,7 @@ dev = [
 
 [tool.uv.sources]
 forge-runtime = { path = "{{CORE_PATH}}", editable = true }
+forge-console = { path = "{{CONSOLE_PATH}}", editable = true }
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

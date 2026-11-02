@@ -1,6 +1,0 @@
-from modules.{{ module }}.config.settings import (
-    {{ class_name }}ModuleConfig,
-    get_{{ module }}_module_config,
-)
-
-__all__ = ["{{ class_name }}ModuleConfig", "get_{{ module }}_module_config"]

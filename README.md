@@ -122,7 +122,7 @@ Maintenance: touch `storage/framework/maintenance` → 503.
 public/index.py            # HTTP front controller (uvicorn target)
 bootstrap/application.py   # forge-runtime Application + providers
 app/providers/             # Logging, Database, Redis, FastAPI, Route
-app/console/               # Typer project console
+app/console/               # forge-console (Typer)
 config/                    # nested pydantic settings
 database/                  # connection, redis, alembic
 modules/                   # feature modules + _registry.json

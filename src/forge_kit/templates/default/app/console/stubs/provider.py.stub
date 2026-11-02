@@ -1,2 +1,0 @@
-def register_{{ snake }}() -> None:
-    """Register {{ snake }} provider hooks."""

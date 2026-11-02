@@ -1,8 +1,0 @@
-# Factory stub: {{ class_name }}
-# Use in tests when factories are introduced.
-
-
-def {{ snake }}_factory(**overrides):
-    data = {"name": "example"}
-    data.update(overrides)
-    return data

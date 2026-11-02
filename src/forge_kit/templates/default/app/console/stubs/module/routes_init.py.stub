@@ -1,3 +1,0 @@
-from modules.{{ module }}.routes.api import router
-
-__all__ = ["router"]

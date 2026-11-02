@@ -1,5 +1,0 @@
-# Seeder stub: {{ class_name }}
-
-
-async def run() -> None:
-    raise NotImplementedError("Implement seeder logic")

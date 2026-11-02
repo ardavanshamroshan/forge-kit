@@ -15,6 +15,7 @@ cli = typer.Typer(
 )
 
 DEFAULT_CORE = Path("/Users/ardavan/Projects/AI/PythonProjects/forge-runtime")
+DEFAULT_CONSOLE = Path("/Users/ardavan/Projects/AI/PythonProjects/forge-console")
 TEMPLATE_ROOT = Path(__file__).resolve().parent / "templates" / "default"
 
 
@@ -63,6 +64,10 @@ def init(
         Path,
         typer.Option("--core", help="Path to forge-runtime for editable install"),
     ] = DEFAULT_CORE,
+    console_path: Annotated[
+        Path,
+        typer.Option("--console", help="Path to forge-console for editable install"),
+    ] = DEFAULT_CONSOLE,
 ) -> None:
     """Create a new FastAPI project from the default template."""
     if not name:
@@ -101,6 +106,7 @@ def init(
         "{{PROJECT_TITLE}}": _title(name),
         "{{PROJECT_SLUG}}": _slug(name).replace("-", "_"),
         "{{CORE_PATH}}": str(core_path.resolve()),
+        "{{CONSOLE_PATH}}": str(console_path.resolve()),
     }
     _replace_in_tree(target, mapping)
 
