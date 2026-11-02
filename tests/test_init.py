@@ -29,6 +29,13 @@ def test_init_creates_project(tmp_path: Path) -> None:
     assert (root / "bootstrap" / "application.py").exists()
     assert (root / "app" / "providers" / "route_provider.py").exists()
     assert (root / "app" / "console" / "__init__.py").exists()
+    assert not (root / "app" / "main.py").exists()
+    assert not (root / "app" / "providers" / "fastapi_provider.py").exists()
+    boot = (root / "bootstrap" / "application.py").read_text(encoding="utf-8")
+    assert "redis_startup" in boot
+    assert "engine_shutdown" in boot
+    assert "SQLAlchemyProvider" in boot
+    assert "RouteProvider" in boot
     text = (root / "pyproject.toml").read_text(encoding="utf-8")
     assert "forge-runtime" in text
     assert "forge-console" in text
