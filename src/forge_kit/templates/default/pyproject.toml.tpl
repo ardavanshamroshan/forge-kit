@@ -48,4 +48,4 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["app", "bootstrap", "config", "database", "modules", "routes"]
+packages = ["app", "bootstrap", "config", "database", "modules", "public", "routes"]

@@ -108,7 +108,7 @@ def init(
     typer.echo("Next:")
     typer.echo(f"  cd {target}")
     typer.echo("  uv sync")
-    typer.echo("  uv run uvicorn bootstrap.application:app --reload")
+    typer.echo("  uv run uvicorn public.index:app --reload")
     typer.echo("  uv run console help")
 
 

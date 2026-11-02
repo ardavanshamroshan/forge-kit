@@ -1,5 +1,5 @@
-"""ASGI entry re-export for tests, console, and uvicorn shortcuts."""
+"""Compatibility re-export — prefer public.index:app."""
 
-from bootstrap.application import app, application
+from public.index import app, application
 
 __all__ = ["app", "application"]

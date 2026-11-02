@@ -67,7 +67,7 @@ If `name` omitted, CLI prompts.
 cd my-app
 uv sync
 # edit .env — DB_* / REDIS_* / APP_*
-uv run uvicorn bootstrap.application:app --reload --port 8000
+uv run uvicorn public.index:app --reload --port 8000
 ```
 
 ### Console
@@ -110,19 +110,24 @@ Change with `--core` on init, or edit `[tool.uv.sources]` later.
 
 ### ASGI
 
-- Preferred: `bootstrap.application:app`
+- Preferred: `public.index:app` (front controller)
+- Boot: `bootstrap/application.py`
 - Alias: `app.main:app`
+
+Maintenance: touch `storage/framework/maintenance` → 503.
 
 ## Generated layout
 
 ```text
+public/index.py            # HTTP front controller (uvicorn target)
 bootstrap/application.py   # forge-runtime Application + providers
 app/providers/             # Logging, Database, Redis, FastAPI, Route
-app/console/               # Typer artisan-style CLI
+app/console/               # Typer project console
 config/                    # nested pydantic settings
 database/                  # connection, redis, alembic
 modules/                   # feature modules + _registry.json
 routes/web.py              # health
+storage/framework/         # maintenance flag
 ```
 
 Module shape:

@@ -23,7 +23,7 @@ from app.console.prompts import ask, confirm
 
 cli = typer.Typer(
     name="console",
-    help="Project console — artisan-style project commands.",
+    help="Project console.",
     add_completion=False,
     no_args_is_help=True,
 )
@@ -32,7 +32,7 @@ rich = Console()
 
 @cli.callback()
 def _root() -> None:
-    """Project console — artisan-style project commands."""
+    """Project console."""
 
 
 @cli.command("help")
@@ -55,7 +55,7 @@ def route_list(
     name: str | None = typer.Option(None, "--name", "-n"),
 ) -> None:
     """List registered FastAPI routes."""
-    from app.main import app as fastapi_app
+    from public.index import app as fastapi_app
 
     rows = collect_routes(fastapi_app, method=method, path=path, name=name)
     print_routes(rows)
