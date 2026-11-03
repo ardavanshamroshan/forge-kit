@@ -3,6 +3,10 @@ from datetime import datetime
 from sqlalchemy import DateTime, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
+from forge_runtime.orm import SoftDeletes
+
+__all__ = ["Base", "TimestampMixin", "SoftDeletes"]
+
 
 class Base(DeclarativeBase):
     pass
