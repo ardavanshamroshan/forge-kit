@@ -1,6 +1,13 @@
 from pathlib import Path
 
-from forge_runtime import Application, engine_shutdown, redis_shutdown, redis_startup
+from forge_runtime import (
+    AccessProvider,
+    Application,
+    EventBusProvider,
+    engine_shutdown,
+    redis_shutdown,
+    redis_startup,
+)
 from forge_runtime.providers import (
     FastAPIProvider,
     LoggingProvider,
@@ -47,10 +54,21 @@ application = Application(
     base_path=BASE_PATH,
     providers=[
         (LoggingProvider, _logging_config),
+        EventBusProvider,
+        (
+            AccessProvider,
+            {
+                # App registers policies / before / ability_resolver as needed:
+                # "policies": {...},
+                # "before": super_admin,
+                # "ability_resolver": PermissionRepository(),
+            },
+        ),
         (
             SQLAlchemyProvider,
             {
                 "url": lambda: get_settings().database.database_url,
+                "soft_deletes": True,
                 "on_boot": _configure_database,
             },
         ),

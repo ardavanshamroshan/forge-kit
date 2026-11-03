@@ -11,6 +11,8 @@ cp .env.example .env
 uv sync
 uv run uvicorn public.index:app --reload
 uv run console help
+uv run console down    # maintenance on → next request 503
+uv run console up
 uv run console module:make demo
 uv run console route:list
 ```
@@ -29,7 +31,23 @@ uv run console route:list
 ## Boot order
 
 1. `LoggingProvider`
-2. `SQLAlchemyProvider` (`on_boot` → `database.connection`)
-3. `RedisProvider`
-4. `FastAPIProvider` (`redis_startup` / `redis_shutdown` / `engine_shutdown`)
-5. `RouteProvider` (local)
+2. `EventBusProvider`
+3. `AccessProvider` (Gate / Policy — register policies in app)
+4. `SQLAlchemyProvider` (`soft_deletes` + `on_boot` → `database.connection`)
+5. `RedisProvider`
+6. `FastAPIProvider` (`redis_startup` / `redis_shutdown` / `engine_shutdown`)
+7. `RouteProvider` (local)
+
+## SoftDeletes
+
+`database.base` re-exports `SoftDeletes`. On models:
+
+```python
+from database import Base, SoftDeletes, TimestampMixin
+
+class User(Base, TimestampMixin, SoftDeletes):
+    ...
+```
+
+Default queries hide rows with `deleted_at` set. Use `user.delete()` / `restore()` / `force_delete(session)`.  
+Add `deleted_at` in Alembic; prefer partial unique indexes (`WHERE deleted_at IS NULL`).
