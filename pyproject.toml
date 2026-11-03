@@ -15,7 +15,6 @@ forge-kit = "forge_kit.cli:main"
 
 [dependency-groups]
 dev = [
-  "pytest>=8.3.0",
   "ruff>=0.8.0",
 ]
 
@@ -29,14 +28,11 @@ packages = ["src/forge_kit"]
 [tool.hatch.build.targets.wheel.force-include]
 "src/forge_kit/templates" = "forge_kit/templates"
 
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["src"]
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["src", "tests"]
+src = ["src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

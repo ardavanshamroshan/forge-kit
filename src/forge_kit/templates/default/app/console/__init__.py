@@ -6,7 +6,7 @@ cli = create_cli(
     name="console",
     help_text="Project console.",
     asgi_app="public.index:app",
-    mount_hint="via RouteProvider",
+    mount_hint="via RouteServiceProvider",
 )
 
 

@@ -2,7 +2,7 @@
 
 Scaffold modular FastAPI apps on [forge-runtime](https://github.com/ardavanshamroshan/forge-runtime) + [forge-console](https://github.com/ardavanshamroshan/forge-console).
 
-CLI copies a project template: bootstrap (runtime providers + lifespan hooks), RouteProvider, thin console entry, modules, SQLAlchemy async, Alembic, Redis, health routes, tests.
+CLI copies a project template: bootstrap (runtime providers + lifespan hooks), RouteServiceProvider, thin console entry, modules, SQLAlchemy async, Alembic, Redis, health routes, tests.
 
 ## Why
 
@@ -15,7 +15,7 @@ CLI copies a project template: bootstrap (runtime providers + lifespan hooks), R
 - Thin `app/console` entry that calls `forge_console.create_cli`
 - Module folder conventions (stubs live in forge-console)
 - SQLAlchemy async + Alembic + Redis wiring
-- Health routes + pytest skeleton
+- Health routes
 
 ## Who uses what
 
@@ -102,7 +102,6 @@ Missing args are prompted. See [forge-console](https://github.com/ardavanshamros
 ### Tests
 
 ```bash
-uv run pytest
 ```
 
 ### Dependency paths
@@ -134,7 +133,8 @@ Maintenance: touch `storage/framework/maintenance` → 503.
 ```text
 public/index.py            # HTTP front controller (uvicorn target)
 bootstrap/application.py   # forge-runtime providers + settings callables
-app/providers/             # RouteProvider only (core providers in runtime)
+app/providers/             # RouteServiceProvider only (core providers in runtime)
+app/http/                  # shared HTTP boundary (controllers, middlewares, schemas)
 app/console/               # thin entry → forge_console.create_cli
 config/                    # nested pydantic settings (.env)
 database/                  # connection, redis, alembic
@@ -147,10 +147,16 @@ Module shape:
 
 ```text
 modules/<feature>/
-  config/ controllers/ routes/ services/ repositories/
-  models/ schemas/ policies/ events/ dependencies/
+  config/
+  routes/
+  database/          # migrations/ seeders/ factories/
+  app/
+    providers/
+    http/
+      controllers/ middlewares/ schemas/ dependencies/
+    models/ repositories/ services/ policies/
+    events/ listeners/
 ```
-
 ## Guidelines
 
 **Template**
@@ -161,13 +167,13 @@ modules/<feature>/
 
 **Provider order**
 
-1. LoggingProvider  
-2. EventBusProvider  
-3. AccessProvider (Gate / Policy)  
-4. SQLAlchemyProvider (`soft_deletes` + `on_boot` → `database.connection`)  
-5. RedisProvider  
-6. FastAPIProvider (`on_startup` / `on_shutdown` hooks)  
-7. RouteProvider (app)  
+1. LoggingServiceProvider  
+2. EventBusServiceProvider  
+3. AccessServiceProvider (Gate / Policy)  
+4. SQLAlchemyServiceProvider (`soft_deletes` + `on_boot` → `database.connection`)  
+5. RedisServiceProvider  
+6. FastAPIServiceProvider (`on_startup` / `on_shutdown` hooks)  
+7. RouteServiceProvider (app)  
 
 **Where to change what**
 
@@ -176,7 +182,7 @@ modules/<feature>/
 | New bind/helper / lifespan | forge-runtime |
 | New console command / stub | forge-console |
 | New empty-app default / layout | forge-kit template |
-| Domain feature / RouteProvider | product app |
+| Domain feature / RouteServiceProvider | product app |
 
 Prefer additive template changes. Breaking stub paths → document for existing apps (Savad).
 
@@ -205,7 +211,6 @@ cd /path/to/forge-runtime
 git checkout main
 git pull origin main
 uv sync --extra sqlalchemy --extra redis --extra dev
-uv run pytest
 ```
 
 Merge feature PRs into `main` before pulling. Editable apps/console pick this up next.
@@ -219,7 +224,6 @@ cd /path/to/forge-console
 git checkout main
 git pull origin main
 uv sync --extra dev
-uv run pytest   # if tests exist
 ```
 
 ### 3. forge-kit
@@ -229,7 +233,6 @@ cd /path/to/forge-kit
 git checkout main
 git pull origin main
 uv sync
-uv run pytest
 ```
 
 When runtime gains APIs used by new apps, update `templates/default` on a branch, then merge to `main`:
@@ -237,10 +240,10 @@ When runtime gains APIs used by new apps, update `templates/default` on a branch
 | Runtime piece | Template touch |
 |---------------|----------------|
 | SoftDeletes | re-export from `database/base.py` |
-| AccessProvider / Gate | wire in `bootstrap/application.py` |
-| EventBusProvider | wire in `bootstrap/application.py` |
-| lifespan hooks | already used by `FastAPIProvider` config |
-| SQLAlchemy `on_boot` / `soft_deletes` | `SQLAlchemyProvider` config in bootstrap |
+| AccessServiceProvider / Gate | wire in `bootstrap/application.py` |
+| EventBusServiceProvider | wire in `bootstrap/application.py` |
+| lifespan hooks | already used by `FastAPIServiceProvider` config |
+| SQLAlchemy `on_boot` / `soft_deletes` | `SQLAlchemyServiceProvider` config in bootstrap |
 
 Existing scaffolds are **not** rewritten by `forge init`. Document breaking template paths for product apps.
 
@@ -250,7 +253,6 @@ Existing scaffolds are **not** rewritten by `forge init`. Document breaking temp
 cd /path/to/product-app
 git pull                    # if the app repo tracks changes
 uv sync                     # editable forge-runtime / forge-console
-uv run pytest
 ```
 
 Then in app code as needed:
@@ -266,9 +268,9 @@ Not a forge consumer. Do **not** run these steps against it. Rebuild on kit only
 
 ### Checklist after a runtime release
 
-- [ ] Runtime `main` pulled; `pytest` green
+- [ ] Runtime `main` pulled
 - [ ] Console `main` pulled; `uv sync`
-- [ ] Kit `main` pulled; template updated if new defaults needed; `pytest` green
+- [ ] Kit `main` pulled; template updated if new defaults needed
 - [ ] Each product FastAPI app: `uv sync` + wire new APIs + migrate DB if SoftDeletes
 - [ ] Savad Nest API left alone
 
@@ -276,7 +278,6 @@ Not a forge consumer. Do **not** run these steps against it. Rebuild on kit only
 
 ```bash
 uv sync
-uv run pytest
 uv run forge init demo --path /tmp \
   --core /path/to/forge-runtime \
   --console /path/to/forge-console

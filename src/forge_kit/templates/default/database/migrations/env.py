@@ -7,7 +7,7 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-# import module models here for autogenerate
+# import concrete models for autogenerate, e.g. import app.models.user
 from config.settings import get_settings
 from database.base import Base
 

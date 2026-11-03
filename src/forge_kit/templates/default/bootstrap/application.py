@@ -1,21 +1,21 @@
 from pathlib import Path
 
 from forge_runtime import (
-    AccessProvider,
+    AccessServiceProvider,
     Application,
-    EventBusProvider,
+    EventBusServiceProvider,
     engine_shutdown,
     redis_shutdown,
     redis_startup,
 )
 from forge_runtime.providers import (
-    FastAPIProvider,
-    LoggingProvider,
-    RedisProvider,
-    SQLAlchemyProvider,
+    FastAPIServiceProvider,
+    LoggingServiceProvider,
+    RedisServiceProvider,
+    SQLAlchemyServiceProvider,
 )
 
-from app.providers.route_provider import RouteProvider
+from app.providers.route_service_provider import RouteServiceProvider
 from config.settings import get_settings
 
 BASE_PATH = Path(__file__).resolve().parent.parent
@@ -53,10 +53,10 @@ def _fastapi_config() -> dict:
 application = Application(
     base_path=BASE_PATH,
     providers=[
-        (LoggingProvider, _logging_config),
-        EventBusProvider,
+        (LoggingServiceProvider, _logging_config),
+        EventBusServiceProvider,
         (
-            AccessProvider,
+            AccessServiceProvider,
             {
                 # App registers policies / before / ability_resolver as needed:
                 # "policies": {...},
@@ -65,7 +65,7 @@ application = Application(
             },
         ),
         (
-            SQLAlchemyProvider,
+            SQLAlchemyServiceProvider,
             {
                 "url": lambda: get_settings().database.database_url,
                 "soft_deletes": True,
@@ -73,14 +73,14 @@ application = Application(
             },
         ),
         (
-            RedisProvider,
+            RedisServiceProvider,
             {
                 "url": lambda: get_settings().redis.redis_url,
                 "attach_to_app_state": False,
             },
         ),
-        (FastAPIProvider, _fastapi_config),
-        RouteProvider,
+        (FastAPIServiceProvider, _fastapi_config),
+        RouteServiceProvider,
     ],
 )
 

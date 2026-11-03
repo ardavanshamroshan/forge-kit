@@ -21,22 +21,23 @@ uv run console route:list
 
 - `public/index.py` — HTTP front controller (`uvicorn public.index:app`)
 - `bootstrap/application.py` — forge-runtime providers + settings callables + lifespan hooks
-- `app/providers/` — `RouteProvider` only (Logging / SQLAlchemy / Redis / FastAPI live in forge-runtime)
+- `app/providers/` — `RouteServiceProvider` only (Logging / SQLAlchemy / Redis / FastAPI live in forge-runtime)
+- `app/http/` — shared HTTP boundary (`controllers`, `middlewares`, `schemas`, `dependencies`)
 - `app/console/` — thin entry → `forge_console.create_cli`
-- `modules/` — feature modules (registry-enabled)
+- `modules/` — feature modules (`app/http` + domain under `app/`, routes/config at module root)
 - `database/` — SQLAlchemy + Alembic
 - `config/` — nested pydantic settings (`.env`)
 - `storage/framework/maintenance` — create this file for 503 mode
 
 ## Boot order
 
-1. `LoggingProvider`
-2. `EventBusProvider`
-3. `AccessProvider` (Gate / Policy — register policies in app)
-4. `SQLAlchemyProvider` (`soft_deletes` + `on_boot` → `database.connection`)
-5. `RedisProvider`
-6. `FastAPIProvider` (`redis_startup` / `redis_shutdown` / `engine_shutdown`)
-7. `RouteProvider` (local)
+1. `LoggingServiceProvider`
+2. `EventBusServiceProvider`
+3. `AccessServiceProvider` (Gate / Policy — register policies in app)
+4. `SQLAlchemyServiceProvider` (`soft_deletes` + `on_boot` → `database.connection`)
+5. `RedisServiceProvider`
+6. `FastAPIServiceProvider` (`redis_startup` / `redis_shutdown` / `engine_shutdown`)
+7. `RouteServiceProvider` (local)
 
 ## SoftDeletes
 

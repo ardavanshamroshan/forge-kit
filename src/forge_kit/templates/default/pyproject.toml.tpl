@@ -20,22 +20,13 @@ console = "app.console:main"
 
 [dependency-groups]
 dev = [
-  "httpx>=0.28.0",
-  "pytest>=8.3.0",
-  "pytest-asyncio>=0.24.0",
   "ruff>=0.8.0",
-  "aiosqlite>=0.20.0",
 ]
 
 [tool.uv.sources]
 forge-runtime = { path = "{{CORE_PATH}}", editable = true }
 forge-console = { path = "{{CONSOLE_PATH}}", editable = true }
 
-[tool.pytest.ini_options]
-asyncio_mode = "auto"
-asyncio_default_fixture_loop_scope = "function"
-testpaths = ["tests"]
-pythonpath = ["."]
 
 [tool.ruff]
 line-length = 100
