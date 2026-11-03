@@ -2,6 +2,7 @@ import asyncio
 from logging.config import fileConfig
 
 from alembic import context
+from forge_console.migration_paths import apply_version_locations
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
@@ -11,6 +12,7 @@ from config.settings import get_settings
 from database.base import Base
 
 config = context.config
+apply_version_locations(config)
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
