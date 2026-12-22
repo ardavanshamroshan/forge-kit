@@ -1,3 +1,9 @@
+<div align="center">
+  <img src="https://raw.githubusercontent.com/ardavanshamroshan/forge-kit/main/.github/readme/banner.png" alt="Forge Kit" width="100%">
+</div>
+
+<p align="center"><a href="#create-a-project">Create a project</a> · <a href="#inspect-what-changed">Inspect the result</a> · <a href="#generated-layout">Generated layout</a> · <a href="#develop-this-repo">Development</a></p>
+
 # Forge Kit
 
 Generate a modular FastAPI application with async SQLAlchemy, Alembic, Redis and a CLI for creating modules. The generated project keeps its domain code under `modules/`.
@@ -40,9 +46,15 @@ curl -fsS http://127.0.0.1:8000/health
 
 The separate `/health/db` and `/health/redis` endpoints check the backing services.
 
+## Inspect what changed
+
+1. Run `uv run python -m app.console module:list` in the generated application. Find the enabled `courses` module.
+2. Open `modules/courses/routes/` and compare its contents with `modules/courses/app/`. Put the HTTP entry point in the routes directory and the operation it calls in the application directory.
+3. Run `uv run python -m unittest discover -s tests -v` again. The health check should still pass after module creation.
+
 ## Why
 
-**forge-runtime** boots an app. **forge-console** is the shared Typer CLI. **forge-kit** answers: give me a project that already matches our modular FastAPI standard.
+The [generator](src/forge_kit/cli.py) applies a shared [project template](src/forge_kit/templates/default/). Applications get the same startup and command structure while retaining their own domain modules.
 
 `forge init` copies:
 
@@ -60,16 +72,10 @@ The separate `/health/db` and `/health/redis` endpoints check the backing servic
 | New backend | `forge init` |
 | Boot library only | forge-runtime |
 | Shared CLI / stubs | forge-console |
-| Savad Academy API | product app aligned to kit shape; vendors runtime + console |
-
-Savad was **not** regenerated with `init` (history / auth / CI). Same architecture as the template.
 
 ## Non-goals
 
-- Not a hosted SaaS generator
-- No Academy domain in the template (auth/users stay in Savad)
-- Console implementation does **not** live in this repo (forge-console)
-- Path/editable forge-runtime + forge-console is fine for local use
+The generator runs locally. Authentication and domain-specific features belong to the application. The command implementations live in Forge Console.
 
 ## Install
 
@@ -220,11 +226,11 @@ modules/<feature>/
 | New empty-app default / layout | forge-kit template |
 | Domain feature / RouteServiceProvider | product app |
 
-Prefer additive template changes. Breaking stub paths → document for existing apps (Savad).
+Document path changes for existing applications that use the affected templates.
 
 ## Updating the stack
 
-Order matters: **runtime first**, then consumers. Skip the NestJS Savad API unless you are intentionally migrating it onto forge.
+Update Forge Runtime first, followed by the console, generator and consuming applications.
 
 ```text
 origin/main (forge-runtime)
@@ -236,8 +242,6 @@ origin/main (forge-runtime)
    forge-kit
         ↓ uv sync + wire new APIs in app code
    product FastAPI apps (kit-shaped)
-        ✗
-   Savad Nest API — out of scope for this guideline
 ```
 
 ### 1. forge-runtime
@@ -298,17 +302,12 @@ Then in app code as needed:
 - Bootstrap: register Gate policies / `before` / `ability_resolver`
 - Optional: listen on `EventBus`
 
-### 5. Savad Nest API
-
-Not a forge consumer. Do **not** run these steps against it. Rebuild on kit only as a separate migration project.
-
 ### Checklist after a runtime release
 
 - [ ] Runtime `main` pulled
 - [ ] Console `main` pulled; `uv sync`
 - [ ] Kit `main` pulled; template updated if new defaults needed
 - [ ] Each product FastAPI app: `uv sync` + wire new APIs + migrate DB if SoftDeletes
-- [ ] Savad Nest API left alone
 
 ## Develop this repo
 
