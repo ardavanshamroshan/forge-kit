@@ -1,8 +1,44 @@
-# forge-kit
+# Forge Kit
 
-Scaffold modular FastAPI apps on [forge-runtime](https://github.com/ardavanshamroshan/forge-runtime) + [forge-console](https://github.com/ardavanshamroshan/forge-console).
+Generate a modular FastAPI application with async SQLAlchemy, Alembic, Redis and a CLI for creating modules. The generated project keeps its domain code under `modules/`.
 
-CLI copies a project template: bootstrap (runtime providers + lifespan hooks), RouteServiceProvider, thin console entry, modules, SQLAlchemy async, Alembic, Redis, health routes, tests.
+```mermaid
+flowchart LR
+  K[Forge Kit] -->|generates| A[FastAPI application]
+  A -->|startup and service providers| R[Forge Runtime]
+  A -->|commands and generators| C[Forge Console]
+```
+
+[Forge Runtime](https://github.com/ardavanshamroshan/forge-runtime) starts the application. [Forge Console](https://github.com/ardavanshamroshan/forge-console) supplies the commands. Each is a separate editable dependency.
+
+## Create a project
+
+Use Python 3.12+ and uv. Start in an empty directory. Keep all three checkouts beside the generated app so its editable dependencies stay available.
+
+```bash
+git clone https://github.com/ardavanshamroshan/forge-runtime.git
+git clone https://github.com/ardavanshamroshan/forge-console.git
+git clone https://github.com/ardavanshamroshan/forge-kit.git
+cd forge-kit
+uv sync
+uv run forge init shop-api --path .. --core ../forge-runtime --console ../forge-console
+cd ../shop-api
+uv sync
+uv run python -m unittest discover -s tests -v
+uv run python -m app.console module:make courses
+uv run python -m app.console module:list
+```
+
+The smoke test imports the generated app and checks the health route without starting external services. If your shell sets `LOG_FORMAT`, use a Python logging format such as `%(message)s`. The module command creates `modules/courses/`.
+
+For the running application, configure PostgreSQL and Redis in the generated `.env` and start both services. Run `uv run uvicorn public.index:app --port 8000`, then use a second terminal.
+
+```bash
+curl -fsS http://127.0.0.1:8000/health
+# {"status":"ok"}
+```
+
+The separate `/health/db` and `/health/redis` endpoints check the backing services.
 
 ## Why
 
@@ -50,7 +86,7 @@ forge --help
 ## Usage — init
 
 ```bash
-uv run forge init my-app
+uv run forge init my-app --core ../forge-runtime --console ../forge-console
 uv run forge init my-app --path ~/Projects
 uv run forge init my-app --core /path/to/forge-runtime
 uv run forge init my-app --console /path/to/forge-console

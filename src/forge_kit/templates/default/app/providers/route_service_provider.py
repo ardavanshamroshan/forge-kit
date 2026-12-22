@@ -5,7 +5,7 @@ import logging
 
 from forge_runtime.provider import Provider
 
-from app.console.module_registry import list_modules
+from forge_console.module_registry import list_modules
 from routes.web import router as web_router
 
 logger = logging.getLogger(__name__)
