@@ -2,9 +2,11 @@
   <img src="https://raw.githubusercontent.com/ardavanshamroshan/forge-kit/main/.github/readme/banner.png" alt="Forge Kit" width="100%">
 </div>
 
-<p align="center"><a href="#create-a-project">Create a project</a> · <a href="#inspect-what-changed">Inspect the result</a> · <a href="#generated-layout">Generated layout</a> · <a href="#develop-this-repo">Development</a></p>
+<p align="center"><a href="#create-a-project">Create a project</a> · <a href="#inspect-what-changed">Inspect the result</a> · <a href="#generated-layout">Generated layout</a> · <a href="#develop-this-repo">Development</a> · <a href="README.fa.md" lang="fa" dir="rtl">معرفی فارسی</a></p>
 
 # Forge Kit
+
+When I started building FastAPI services, I wanted the project structure, service registration and terminal commands I relied on in Laravel. I wrote a shared Python core and a CLI, then built Forge Kit to wire them into each new project.
 
 Generate a modular FastAPI application with async SQLAlchemy, Alembic, Redis and a CLI for creating modules. The generated project keeps its domain code under `modules/`.
 
